@@ -132,14 +132,7 @@ classdef OM_X_arm < handle
                         otherwise
                             error("'%s' is not a valid number of bytes to read.\n", n);
                     end
-%                     Commenting out to fix non-zero velocity issue 
-%                     % Subtract offsets after reading for motors 2 and 3
-%                     if id == self.motorIDs(2)
-%                         result(i) = result(i) - self.motor2_offset;
-%                     elseif id == self.motorIDs(3)
-%                         result(i) = result(i) - self.motor3_offset;
-%                     end
-%                 
+                    
                     % Subtract offsets after reading for motors 2 and 3
                     % ONLY IF Measuring position --Sam Honor
                     if id == self.motorIDs(2) && addr == DX_XM430_W350.CURR_POSITION
@@ -155,10 +148,12 @@ classdef OM_X_arm < handle
                 if length(msgs) == 1
                     msgs = repelem(msgs, 4);
                 end
-        
-                % Add offset to motor 3 joint angle before writing
-                msgs(2) = msgs(2) + self.motor2_offset;
-                msgs(3) = msgs(3) + self.motor3_offset;
+                
+                if addr == DX_XM430_W350.CURR_POSITION
+                    % Add offset to motor 3 joint angle before writing
+                    msgs(2) = msgs(2) + self.motor2_offset;
+                    msgs(3) = msgs(3) + self.motor3_offset;
+                end 
         
                 groupBulkWriteClearParam(self.groupwrite_num);
                 for i = 1:length(self.motorIDs)
