@@ -1,33 +1,43 @@
 %% USE THIS FILE TO GET SIGN OFF 3
 
 robot = Robot();  % Create a robot object to use
-interpolate_time = 5000000; % TODO: choose a reasonable time to interpolate
+interpolate_time = 5; % TODO: choose a reasonable time to interpolate
 
 %% Send the robot to its 0 position
 % We don't need to collect data yet, as we're just putting the robot at its
 % starting point
 
 % YOUR CODE HERE
+robot.servo_jp([0,0,0,0])
 
 %% Send the robot to an arbitrary position
-% pos1 = [a b c d];  % TODO: Choose a joint position
-
+a = 45;
+b = -25;
+c = 45;
+d = 0;
+pos1 = [a b c d];  % TODO: Choose a joint position
 % TODO: Initialize an array full of 0s to store the positions
 % See https://www.mathworks.com/help/matlab/ref/zeros.html
 % We do this because allocating memory takes a lot of time, so we only want
 % to do it once
+posDisplay = zeros(pos1);
 
 % Initialize another array for the timestamps (or use the same array as the
 % positions, your call)
+times = zeros(5);
 
 % TODO: Call a function to move the robot
+robot.interpolate_jp(pos1,interpolate_time*1000);
 
 % Collect data as the robot moves
 tic;  % Start timer
 while toc < interpolate_time
     % Read current joint positions (not velocities though!)
+    posDisplay = measure_js(robot,true, false);
 
-    % Store the positions and timesetamps in an array 
+    % Store the positions and timesetamps in an array
+    %posDisplay(end + 1) = toc;
+    times = [toc, posDisplay(1,:)];
     % Hint: use 'toc' to get the current elapsed time since tic
 end
 

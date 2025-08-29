@@ -150,6 +150,7 @@ classdef Robot < OM_X_arm
             % Hint 2: don't set the travel time to 0, as that causes 
             %         ~unintended behaviors~; do something small like
             %         0.001
+            self.interpolate_jp(q,1);
 
         end
         
@@ -161,6 +162,8 @@ classdef Robot < OM_X_arm
         %       in milliseconds
 
             % YOUR CODE HERE
+            self.writeTime(time/1000);
+            self.writeJoints(q);
 
         end
 
@@ -185,6 +188,18 @@ classdef Robot < OM_X_arm
             % YOUR CODE HERE
             % Hint: Only collect the data you need; serial read operations
             %       are expensive!
+            pos = [0,0,0,0];
+            vel = [0,0,0,0];
+            if GETPOS
+                pos = (robot.bulkReadWrite(DX_XM430_W350.POS_LEN, DX_XM430_W350.CURR_POSITION) - DX_XM430_W350.TICK_POS_OFFSET) ./ DX_XM430_W350.TICKS_PER_DEG;
+            end
+            if GETVEL
+                vel = (robot.bulkReadWrite(DX_XM430_W350.VEL_LEN, DX_XM430_W350.CURR_VELOCITY) ./ DX_XM430_W350.TICKS_PER_ANGVEL);
+            end
+
+            q_curr = [pos; 
+                      vel];
+
         
         end
         %% END LAB 1 CODE -------------------------------------------------
