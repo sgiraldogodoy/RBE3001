@@ -8,13 +8,15 @@ interpolate_time = 5; % TODO: choose a reasonable time to interpolate
 % starting point
 
 % YOUR CODE HERE
-robot.servo_jp([0,0,0,0])
+robot.servo_jp([0,0,0,0]);
+pause(0.5);
+
 
 %% Send the robot to an arbitrary position
 a = 45;
 b = -25;
 c = 45;
-d = 0;
+d = -10;
 pos1 = [a b c d];  % TODO: Choose a joint position
 % TODO: Initialize an array full of 0s to store the positions
 % See https://www.mathworks.com/help/matlab/ref/zeros.html
@@ -24,7 +26,10 @@ posDisplay = zeros(pos1);
 
 % Initialize another array for the timestamps (or use the same array as the
 % positions, your call)
-times = zeros(5);
+times = []; 
+
+data = zeros([1,5]);
+
 
 % TODO: Call a function to move the robot
 robot.interpolate_jp(pos1,interpolate_time*1000);
@@ -37,7 +42,7 @@ while toc < interpolate_time
 
     % Store the positions and timesetamps in an array
     %posDisplay(end + 1) = toc;
-    times = [toc, posDisplay(1,:)];
+    times(end+1,:) = [toc, posDisplay(1,:)];
     % Hint: use 'toc' to get the current elapsed time since tic
 end
 
@@ -48,6 +53,17 @@ end
 % In each subplot you create, you can use 'plot' to plot one joint value vs
 % time
 % https://www.mathworks.com/help/matlab/ref/plot.html
+subplot(4,1,1);
+plot(times(2:end,1),times(2:end,2));
+
+subplot(4,1,2);
+plot(times(2:end,1),times(2:end,3));
+
+subplot(4,1,3);
+plot(times(2:end,1),times(2:end,4));
+
+subplot(4,1,4);
+plot(times(2:end,1),times(2:end,5));
 
 % Remember titles, labels, and units!
 
