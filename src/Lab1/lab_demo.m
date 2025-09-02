@@ -55,15 +55,27 @@ end
 % https://www.mathworks.com/help/matlab/ref/plot.html
 subplot(4,1,1);
 plot(times(2:end,1),times(2:end,2));
+title("position vs time of joint 1")
+xlabel("Time (sec)")
+ylabel("Position (deg)")
 
 subplot(4,1,2);
 plot(times(2:end,1),times(2:end,3));
+title("position vs time of joint 2")
+xlabel("Time (sec)")
+ylabel("Position (deg)")
 
 subplot(4,1,3);
 plot(times(2:end,1),times(2:end,4));
+title("position vs time of joint 3")
+xlabel("Time (sec)")
+ylabel("Position (deg)")
 
 subplot(4,1,4);
 plot(times(2:end,1),times(2:end,5));
+title("position vs time of joint 4")
+xlabel("Time (sec)")
+ylabel("Position (deg)")
 
 % Remember titles, labels, and units!
 
