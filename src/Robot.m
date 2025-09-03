@@ -215,6 +215,14 @@ classdef Robot < OM_X_arm
 
             % YOUR CODE HERE
             % Hint: Use the degree version of trig functions
+            theta = dh_row(1,1);
+            d = dh_row(1,2);
+            l = dh_row(1,3);
+            alpha = dh_row(1,4);
+            ht = [cosd(theta), -sind(theta)*cosd(alpha), sind(theta)*sind(alpha), l*cosd(theta);
+                 sind(theta), cosd(theta)*cosd(alpha), -cosd(theta)*sind(alpha), l*sind(theta);
+                 0, sind(alpha), cosd(alpha), d;
+                 0, 0, 0, 1];
         end
 
         function ht = dh2fk(self, dh_tab)
