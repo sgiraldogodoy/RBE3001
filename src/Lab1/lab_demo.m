@@ -1,7 +1,9 @@
 %% USE THIS FILE TO GET SIGN OFF 3
 
+clear
+
 robot = Robot();  % Create a robot object to use
-interpolate_time = 5; % TODO: choose a reasonable time to interpolate
+interpolate_time = 3; % TODO: choose a reasonable time to interpolate
 
 %% Send the robot to its 0 position
 % We don't need to collect data yet, as we're just putting the robot at its
@@ -28,8 +30,6 @@ posDisplay = zeros(pos1);
 % positions, your call)
 times = []; 
 
-data = zeros([1,5]);
-
 
 % TODO: Call a function to move the robot
 robot.interpolate_jp(pos1,interpolate_time*1000);
@@ -54,19 +54,19 @@ end
 % time
 % https://www.mathworks.com/help/matlab/ref/plot.html
 subplot(4,1,1);
-plot(times(2:end,1),times(2:end,2));
+plot(times(:,1),times(:,2));
 title("position vs time of joint 1")
 xlabel("Time (sec)")
 ylabel("Position (deg)")
 
 subplot(4,1,2);
-plot(times(2:end,1),times(2:end,3));
+plot(times(:,1),times(:,3));
 title("position vs time of joint 2")
 xlabel("Time (sec)")
 ylabel("Position (deg)")
 
 subplot(4,1,3);
-plot(times(2:end,1),times(2:end,4));
+plot(times(:,1),times(:,4));
 title("position vs time of joint 3")
 xlabel("Time (sec)")
 ylabel("Position (deg)")
@@ -81,3 +81,14 @@ ylabel("Position (deg)")
 
 %% Calculate time step statistics
 % MATLAB may have some functions for the requested statistics...
+timeDiff = [];
+for i = 1: length(times)-1
+    timeDiff(i,:) = times(i+1)-times(i);
+end
+
+mean = mean(timeDiff);
+median = median(timeDiff);
+max = max(timeDiff);
+min = min(timeDiff);
+
+boxplot(timeDiff);
