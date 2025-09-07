@@ -240,8 +240,11 @@ classdef Robot < OM_X_arm
     
             % Hint 2: You just wrote a function to calculate the HT matrix
             % corresponding to one row of the DH table
-
-
+            n = size(dh_tab,1);
+            ht = eye(4); %ht is a 4x4 identity matrix... eye creates an identity matrix
+            for i = 1:n
+                ht = ht * self.dh2mat(dh_tab(i,:)); % ht multiplies by the identity matrix
+            end
         end
 
         % YOUR CODE HERE
