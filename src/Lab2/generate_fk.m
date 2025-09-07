@@ -40,6 +40,8 @@ disp(double(dh2fk(robot, subs(dh, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]
 % sym_example.m to compare the matlabFunction FK function to just using
 % subs to substitute the variables.
 
+disp(double(fk_3001(robot,[0,0,0,0])));
+
 
 
 
