@@ -264,34 +264,11 @@ classdef Robot < OM_X_arm
             %   fk: a [4X4] matrix representing the transformation for
             %   Forward Kinematics of the rbe 3001 robot. 
 
-            %first lets define our constants
-            d0 = 36.076; % first distance in mm
-            d1 = 96.326 - d0; % second distance in mm
-            opp = 128; % opposite in right triangle, distance in mm
-            adj = 24; % adjacent in right triangle, distance in mm
-            l2 = sqrt((opp^2)+(adj^2)); % hypotenous in mm 
-            l3 = 124; % forth distance in mm 
-            l4 = 133.4; % fifth distance in mm
-            phi = atand(opp/adj); % angle of right triangle in degrees
-            alpha = -90; % alpha angle from dh table in degrees
-
-            % Now lets define our symbolic varaibles
-            syms theta1 theta2 theta3 theta4; % Joint variables in degrees
-
-            % define sym dh table 
-            dh = [
-                0,d0,0,0;
-                theta1,d1,0,alpha;
-                theta2-phi,0,l2,0;
-                theta3+phi,0,l3,0;
-                theta4,0,l4,0
-                ];
-
-            % Finally use the joint variables from input to define the dh
-            % with actual values and return the fk matrix
-            fk = self.dh2fk(subs(dh, [theta1, theta2, theta3, theta4], joint_values));
+            fk = fk_function(joint_values);
             
         end
+
+      
 
         %% END LAB 2 CODE
         %% BEGIN LAB 3 CODE

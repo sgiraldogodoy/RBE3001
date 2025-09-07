@@ -34,6 +34,8 @@ disp(double(dh2fk(robot, subs(dh, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]
 %% Step 3: Feed your symbolic FK matrix into 'matlabFunction' to turn it
 % into a floating point precision function that runs fast.
 
+%fk_func = matlabFunction(dh2fk(robot,dh), "File", "fk_function", "Vars", {[theta1,theta2,theta3,theta4]});
+
 % Write the fk_3001 function in Robot.m to complete sign-off #5
 
 % Curiosity bonus (0 points): replicate the timeit experiment I did in
