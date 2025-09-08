@@ -18,8 +18,17 @@ triangle = [point2;point3;point1];
 
 
 % Move your robot to the first vertex
-robot.interpolate_jp(point1,1000);
-pause(1)
+robot.interpolate_jp(point1,3000);
+%pause(3)
+j = 0;
+while j ~= 1
+    vel = measure_js(robot,false,true);
+    if ~all(vel(2,:) == 0)
+        j = 2;
+    elseif all(vel(2,:) == 0) && j == 2
+        j = 1;
+    end
+end
 
 times = [];
 
@@ -59,6 +68,7 @@ y = taskVal(2,4,2:end);
 z = taskVal(3,4,2:end);
 figure()
 scatter3(x,y,z)
+axis equal
 xlabel("X (in mm)")
 ylabel("Y (in mm)")
 zlabel("Z (in mm)")
@@ -70,7 +80,8 @@ hold off
 % scatter3
 figure()
 scatter3(times(:,3),times(:,4),times(:,5))
-xlabel("X (in deg)")
-ylabel("Y (in deg)")
-zlabel("Z (in deg)")
+axis equal
+xlabel("Joint 2 (in deg)")
+ylabel("Joint 3 (in deg)")
+zlabel("Joint 4 (in deg)")
 title("EE position in Joint Space")
