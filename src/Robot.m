@@ -150,7 +150,7 @@ classdef Robot < OM_X_arm
             % Hint 2: don't set the travel time to 0, as that causes 
             %         ~unintended behaviors~; do something small like
             %         0.001
-            self.interpolate_jp(q,1);
+            self.interpolate_jp(q,300);
 
         end
         
