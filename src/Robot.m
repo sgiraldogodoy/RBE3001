@@ -286,6 +286,7 @@ classdef Robot < OM_X_arm
             z = pos(3);
             alpha = pos(4);
             
+
             % YOUR CODE HERE
             % Hint: MATLAB debugger is your very best friend in the
             % entire world right now
@@ -296,6 +297,27 @@ classdef Robot < OM_X_arm
             %   2. The z-value is not negative
             % Feel free to add any other invalid input conditions,
             % but these are the bare minimum
+
+            d0 = 36.076; % mm
+            d1 = 96.326 - d0; % mm
+            opp = 128; % opp in right triangle
+            adj = 24; % adjacent in right triangle
+            l2 = sqrt((opp^2)+(adj^2)); % mm
+            l3 = 124; % mm
+            lee = 133.4; % mm
+            phi = atan2d(opp/adj); % degrees
+
+            theta0 = atan2d(y,x);
+            xc = x - lee*cosd(alpha)*cosd(theta0);
+            yc = y - lee*cosd(alpha)*sind(theta0);
+            zc = z - lee*sind(alpha);
+            a = sqrt((xc^2)+(yc^2));
+            b = zc - d0 - d1;
+            h = sqrt((a^2)+(b^2));
+            omega = atan2d(a,b);
+            zeta = acosd(((l2^2)+(h^2)-(l3^2))/(2*l2*h));
+            
+            
         
         end
         %% END LAB 3 CODE
