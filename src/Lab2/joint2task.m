@@ -72,7 +72,7 @@ axis equal
 xlabel("X (in mm)")
 ylabel("Y (in mm)")
 zlabel("Z (in mm)")
-title("EE position in Task space")
+title("EE Position in Task space")
 hold off
 
 
@@ -84,4 +84,4 @@ axis equal
 xlabel("Joint 2 (in deg)")
 ylabel("Joint 3 (in deg)")
 zlabel("Joint 4 (in deg)")
-title("EE position in Joint Space")
+title("EE Position in Joint Space")
