@@ -307,12 +307,12 @@ classdef Robot < OM_X_arm
             lee = 133.4; % mm
             phi = atan2d(opp,adj); % degrees
 
-            theta0 = atan2d(y,x);
+            theta0 = atan2d(y,x); % degrees
             xc = x - lee*cosd(alpha)*cosd(theta0);
             yc = y - lee*cosd(alpha)*sind(theta0);
-            zc = z - lee*sind(alpha);
+            zc = z + lee*sind(alpha);
             a = sqrt((xc^2)+(yc^2));
-            b = zc - d0 - d1;
+            b = zc - (d0 + d1);
             h = sqrt((a^2)+(b^2));
             omega = atan2d(a,b);
             zeta = acosd(LawOfCosine(l2,h,l3));
@@ -323,12 +323,11 @@ classdef Robot < OM_X_arm
             theta3 = alpha - gamma - beta + 90;
 
             if z<0
-                warning('z value is negative');
-                exit
+                error('z value is negative');
+                
             end
             if sqrt((x^2)+(y^2)+((z-d0-d1)^2)) > (opp+l3+lee)
-                warning('out of bounds');
-                exit
+                error('out of bounds');
             end
             qs = [theta0,theta1,theta2,theta3];
             
