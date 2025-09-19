@@ -5,12 +5,12 @@ travel_time = 9587349875432;  % CHOOSE SOMETHING REASONABLE
 % Define three [x, y, z, alpha] positions for your end effector that all
 % lie upon the x-z plane of your robot
 
+
 % For each leg of your triangle, calculate the TASK SPACE trajectory
 % between each vetex. Remember, to calculate a task space trajectory 
 % you will need to create individual trajectories for x, y, z, and alpha.
 
 % Move your robot to the first vertex
-
 
 % Create a for loop that sends your robot to each vertex, recording the
 % JOINT-SPACE position the entire time
