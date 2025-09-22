@@ -63,10 +63,18 @@ classdef TrajGenerator < handle
         %              cubic or quintic trajectory coefficients
         %   t: a time in seconds at which to evaluate the trajectories
         % Outputs:
-        %   state: a [nx1] column vector containing the results of 
+        %   state: a [nx1] column vector containing the( results of 
         %          evaluating the input trajectories at time t
-            state = 
-tate = eval_traj(coeff_mat, t) 
+            rows = size(coeff_mat,2);
+            
+            A = zeros(1,rows);
+            
+            for i = 0:rows-1
+                A(i+1) = t^i;
+            end
+
+            state = coeff_mat * A'; % A is originally a horizontal matrix, the ' makes it a virtical matrix to get a [nx1] answer
+
         end
     end
 end
