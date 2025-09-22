@@ -326,7 +326,7 @@ classdef Robot < OM_X_arm
                 error('z value is negative');
                 
             end
-            if sqrt((x^2)+(y^2)+((z-d0-d1)^2)) > (opp+l3+lee)
+            if sqrt((xc^2)+(yc^2)+((zc-d0-d1)^2)) > (opp+l3)
                 error('out of bounds');
             end
             qs = [theta0,theta1,theta2,theta3];
