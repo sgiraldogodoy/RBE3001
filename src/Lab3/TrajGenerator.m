@@ -4,55 +4,58 @@ classdef TrajGenerator < handle
         function coeffs = cubic_traj(q, t)
         %CUBIC_TRAJ Generates coefficients for a cubic trajectory
         % Inputs:
-        %   TODO: Describe input args; 
-        %           the 1x4 of our constraints
+        %   q: a vector of [1x4] representing the position and velocity
+        %   constraints
+        %   t: the time in seconds that the trajectory will take
         % Outputs:
         %   coeffs: a [1x4] matrix of cubic trajectory coefficients
 
             % YOUR CODE HERE
             % Hint: to solve the linear system of equations b = Ax,
             %       use x = A \ b
-            ti = 0
-            tf = t
+            t0 = 0;
+            tf = t;
 
-            A = [1, ti, ti^2, ti^3;
-                 0, 1,  2ti,  3ti^2;
+            A = [1, t0, t0^2, t0^3;
+                 0, 1,  2*(t0),  3*(t0^2);
                  1, tf, tf^2, tf^3;
-                 0, 1,  2tf,  3tf^2]
+                 0, 1,  2*tf,  3*(tf^2)];
 
             b = [q(1);
                  q(2);
                  q(3);
-                 q(4)]
+                 q(4)];
 
-            coeffs = A \ b
+            coeffs = A \ b;
         end
 
         % TODO: Fill in the arguments for these methods
         function coeffs = quinitic_traj(q, t)
         %CUBIC_TRAJ Generates coefficients for a quintic trajectory
         % Inputs:
-        %   TODO: Describe input args
+        %   q: a vector of [1x6] representing the position, velocity, and
+        %   acceleration constraints
+        %   t: the time in seconds that the trajectory will take
         % Outputs:
         %   coeffs: a [1x6] matrix of cubic trajectory coefficients
-            ti = 0
-            tf = t
+            ti = 0;
+            tf = t;
 
             A = [1, ti, ti^2, ti^3,  ti^4,   ti^5;
-                 0, 1,  2ti,  3ti^2, 4ti^3,  5ti^4;
-                 0, 0,  2,    6ti,   12ti^2, 20ti^3;
+                 0, 1,  2*ti,  3*(ti^2), 4*(ti^3),  5*(ti^4);
+                 0, 0,  2,    6*ti,   12*(ti^2), 20*(ti^3);
                  1, tf, tf^2, tf^3,  tf^4,   tf^5;
-                 0, 1,  2tf,  3tf^2, 4tf^3,  5tf^4;
-                 0, 0,  2,    6tf,   12tf^2, 20tf^3]
+                 0, 1,  2*tf,  3*(tf^2), 4*(tf^3),  5*(tf^4);
+                 0, 0,  2,    6*tf,   12*(tf^2), 20*(tf^3)];
 
             b = [q(1);
                  q(2);
                  q(3);
                  q(4);
                  q(5);
-                 q(6)]
+                 q(6)];
 
-            coeffs = A \ b
+            coeffs = A \ b;
             
         end
 
