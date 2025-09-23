@@ -1,7 +1,7 @@
 classdef TrajGenerator < handle  
     methods(Static)
         % TODO: Fill in the arguments for these methods
-        function coeffs = cubic_traj(q, t)
+        function coeffs = cubic_traj(q, ti,tf)
         %CUBIC_TRAJ Generates coefficients for a cubic trajectory
         % Inputs:
         %   q: a vector of [1x4] representing the position and velocity
@@ -13,11 +13,9 @@ classdef TrajGenerator < handle
             % YOUR CODE HERE
             % Hint: to solve the linear system of equations b = Ax,
             %       use x = A \ b
-            t0 = 0;
-            tf = t;
 
-            A = [1, t0, t0^2, t0^3;
-                 0, 1,  2*(t0),  3*(t0^2);
+            A = [1, ti, ti^2, ti^3;
+                 0, 1,  2*(ti),  3*(ti^2);
                  1, tf, tf^2, tf^3;
                  0, 1,  2*tf,  3*(tf^2)];
 
@@ -30,7 +28,7 @@ classdef TrajGenerator < handle
         end
 
         % TODO: Fill in the arguments for these methods
-        function coeffs = quinitic_traj(q, t)
+        function coeffs = quinitic_traj(q, ti,tf)
         %CUBIC_TRAJ Generates coefficients for a quintic trajectory
         % Inputs:
         %   q: a vector of [1x6] representing the position, velocity, and
@@ -38,8 +36,6 @@ classdef TrajGenerator < handle
         %   t: the time in seconds that the trajectory will take
         % Outputs:
         %   coeffs: a [1x6] matrix of cubic trajectory coefficients
-            ti = 0;
-            tf = t;
 
             A = [1, ti, ti^2, ti^3,  ti^4,   ti^5;
                  0, 1,  2*ti,  3*(ti^2), 4*(ti^3),  5*(ti^4);
@@ -68,16 +64,99 @@ classdef TrajGenerator < handle
         % Outputs:
         %   state: a [nx1] column vector containing the( results of 
         %          evaluating the input trajectories at time t
-            rows = size(coeff_mat,2);
+            rows = size(coeff_mat,1);        
+           
+            pos = [1, t, t^2, t^3,  t^4,   t^5];
+
+            vel = [0, 1,  2*t,  3*(t^2), 4*(t^3),  5*(t^4)];
+
+            acc = [0, 0,  2,    6*t,   12*(t^2), 20*(t^3)];
+
+            if rows == 4
+                coeff = coeff_mat;
+                coeff(5) = 0;
+                coeff(6) = 0;
+            else 
+                coeff = coeff_mat;
+            end
+                
+            threshold = 1e-6;
+            x = [dot(pos,coeff), dot(vel,coeff), dot(acc,coeff)];
+%             x(abs(x)<threshold)=0;
+            state = x;
             
-            A = zeros(1,rows);
             
-            for i = 0:rows-1
-                A(i+1) = t^i;
+        end
+
+
+        function graph = graph_traj()
+            
+            %for a given q and t, calulate the cubic or quintic coeff matix
+            %use previous function for help
+
+            %now we have a coeff matrix
+            %create a for loop that goes over from 0 to t2 (t2 because it
+            %might be different from when we cacluate our coeff
+                %calucate the state for a given t
+                %store than in a matix that has t, pos, and velcoity all on
+                %one row
+             
+
+            %now with said matrix, plot them both on the same graph
+            t0 = 1;
+            tf = 2;
+            q0 = pi/2;
+            qf = pi/3;
+            dt = 0.01;
+
+            q1 = [q0;0;qf;0];
+            q2 = [q0;0;0;qf;0;0];
+            
+            cubic = [];
+            quintic = [];
+
+            test = [];
+
+            for i = t0:dt:tf
+                coeff_mat_c = TrajGenerator.cubic_traj(q1,t0,tf);
+                coeff_mat_q = TrajGenerator.quinitic_traj(q2,t0,tf);
+                cubic = TrajGenerator.eval_traj(coeff_mat_c,i);
+                quintic = TrajGenerator.eval_traj(coeff_mat_q,i)
+                hehe = [i,cubic(:,1),cubic(:,2),cubic(:,3),quintic(:,1),quintic(:,2),quintic(:,3)];
+                test(end+1,:) = hehe;
+                
             end
 
-            state = coeff_mat * A'; % A is originally a horizontal matrix, the ' makes it a virtical matrix to get a [nx1] answer
+             figure()
+             plot(test(:,1), test(:,2));
+             hold on 
+             plot(test(:,1),test(:,5));
+             xlabel("Time in sec");
+             ylabel("distance (m)");
+             legend("cubic","quintic");
+             hold off
 
+             figure()
+
+           
+             plot(test(:,1), test(:,3));
+             hold on 
+             plot(test(:,1),test(:,6));
+             xlabel("Time in sec");
+             ylabel("velocity (m/2)");
+             legend("cubic","quintic");
+             hold off
+
+             figure()
+             plot(test(:,1), test(:,4));
+             hold on 
+             plot(test(:,1),test(:,7));
+             xlabel("Time in sec");
+             ylabel("accelearation (m/s^2)");
+             legend("cubic","quintic");
+             hold off
         end
+
+
     end
 end
