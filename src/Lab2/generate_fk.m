@@ -44,6 +44,25 @@ disp(double(dh2fk(robot, subs(dh, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]
 
 disp(double(fk_3001(robot,[0,0,0,0])));
 
-
-
-
+%% Lab 4: Jacobian position Calculation
+HT = simplify(dh2fk(robot, dh)); %HT is a simplified version of the FK matrix
+p = HT(1:3,4); % p is the final position taken by the last column and the x,y,z values with respect to the joints
+q = [theta1, theta2, theta3, theta4]; % vector with symbolic variables
+Jp = jacobian(p, q); % Jacobian differentiation of position with respect to variables
+disp(simplify(Jp)); %display symbolic position Jacobian
+disp(double(subs(Jp, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]))); % display position Jacobian at home position
+% calculate the different Ts matrix up to certain joint
+T01 = dh2fk(robot,dh(1,:)); 
+T02 = dh2fk(robot,dh(1:2,:));
+T03 = dh2fk(robot,dh(1:3,:));
+T04 = dh2fk(robot,dh(1:4,:));
+w = [T01(1:3,3),T02(1:3,3),T03(1:3,3),T04(1:3,3)]; % use the z axis from the different Ts to calculate w
+disp (simplify(w)); % display symbolic w
+disp(double(subs(w, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]))); % display w at home position
+J = [Jp;
+    w]; % create Jacobian combining Jp and J0(w)
+disp (simplify(J)); % display symbolic Jacobian
+disp(double(subs(J, [theta1, theta2, theta3, theta4], [0, 0, 0, 0]))); % display Jacobian at home position
+%turn symbolic calculation into matlab function
+%jacob_func = matlabFunction(J, "File", "jacob_func", "Vars", {[theta1,theta2,theta3,theta4]});
+disp(jacob_func([0,0,0,0])); %use matlab function of jacobian

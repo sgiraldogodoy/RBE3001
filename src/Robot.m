@@ -342,6 +342,8 @@ classdef Robot < OM_X_arm
             %   qpos: a [1x4] matrix composed of joint positions
             % Outputs:
             %   j: a [6x4] jacobian matrix of the robot in the given pos
+            j = jacob_func(qpos); % use matlab function gotten from symbolic calculation in generate_fk
+            % see generate_fk for more comments on the process
         end
 
         function vs = dk3001(self, qpos, qvel)
@@ -356,6 +358,9 @@ classdef Robot < OM_X_arm
             %       robot
 
             % YOUR CODE HERE
+            J = jacob3001(self,qpos);
+            vs = J*qvel';
+
         end
             
         % YOUR CODE HERE: Write a function atSingularity as described in
