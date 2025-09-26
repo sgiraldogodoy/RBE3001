@@ -64,7 +64,7 @@ classdef TrajGenerator < handle
         % Outputs:
         %   state: a [nx1] column vector containing the( results of 
         %          evaluating the input trajectories at time t
-            rows = size(coeff_mat,1);        
+            rows = size(coeff_mat,2);        
            
             pos = [1, t, t^2, t^3,  t^4,   t^5];
 
@@ -118,14 +118,16 @@ classdef TrajGenerator < handle
             test = [];
 
             for i = t0:dt:tf
-                coeff_mat_c = TrajGenerator.cubic_traj(q1,t0,tf);
-                coeff_mat_q = TrajGenerator.quinitic_traj(q2,t0,tf);
+                coeff_mat_c = TrajGenerator.cubic_traj(q1,t0,tf)
+                coeff_mat_q = TrajGenerator.quinitic_traj(q2,t0,tf)
                 cubic = TrajGenerator.eval_traj(coeff_mat_c,i);
                 quintic = TrajGenerator.eval_traj(coeff_mat_q,i)
                 hehe = [i,cubic(:,1),cubic(:,2),cubic(:,3),quintic(:,1),quintic(:,2),quintic(:,3)];
                 test(end+1,:) = hehe;
                 
             end
+
+            graph = test;
 
              figure()
              plot(test(:,1), test(:,2));
