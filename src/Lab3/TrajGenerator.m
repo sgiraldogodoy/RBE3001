@@ -88,27 +88,24 @@ classdef TrajGenerator < handle
             
         end
 
+        
 
         function graph = graph_traj()
-            
-            %for a given q and t, calulate the cubic or quintic coeff matix
-            %use previous function for help
-
-            %now we have a coeff matrix
-            %create a for loop that goes over from 0 to t2 (t2 because it
-            %might be different from when we cacluate our coeff
-                %calucate the state for a given t
-                %store than in a matix that has t, pos, and velcoity all on
-                %one row
-             
-
-            %now with said matrix, plot them both on the same graph
+        %graph_traj Generates graph given intial condditions
+        % Inputs:
+        %   none
+        % Outputs:
+        %   none
+            %inital conditions
+            figure();
+            subplot(3,1,1);
             t0 = 1;
             tf = 2;
             q0 = pi/2;
             qf = pi/3;
             dt = 0.01;
-
+            
+            %creation of the boundary conditions
             q1 = [q0;0;qf;0];
             q2 = [q0;0;0;qf;0;0];
             
@@ -117,9 +114,12 @@ classdef TrajGenerator < handle
 
             test = [];
 
+            coeff_mat_c = TrajGenerator.cubic_traj(q1,t0,tf);
+            coeff_mat_q = TrajGenerator.quinitic_traj(q2,t0,tf);
+            
+            %loops over the time and cacluates the position, velocity and
+            %acceleartion for the line given the boundary conditions
             for i = t0:dt:tf
-                coeff_mat_c = TrajGenerator.cubic_traj(q1,t0,tf)
-                coeff_mat_q = TrajGenerator.quinitic_traj(q2,t0,tf)
                 cubic = TrajGenerator.eval_traj(coeff_mat_c,i);
                 quintic = TrajGenerator.eval_traj(coeff_mat_q,i)
                 hehe = [i,cubic(:,1),cubic(:,2),cubic(:,3),quintic(:,1),quintic(:,2),quintic(:,3)];

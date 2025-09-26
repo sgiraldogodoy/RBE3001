@@ -13,7 +13,7 @@ point2 = [theta_1 , -30 ,30 , -30];
 point3 = [theta_1 , -20 ,10 , 20];
 
 triangle = [point1;point2;point3];
-
+%create coefficient matrix for all task space varibles
 coeff_matrix_x = [];
 coeff_matrix_y = [];
 coeff_matrix_z = [];
@@ -25,6 +25,7 @@ y_val = [];
 z_val = [];
 gamma = [];
 
+%loops thorugh all points and find the task space for each one
 for i = 1:3
     triangle(i,:);
     fk_1 = fk_3001(robot, triangle(i,:));
@@ -35,14 +36,17 @@ for i = 1:3
 end
 
 store = [];
-store
 
+%loops thorugh and finds the coeffmatrix 
 for i = 1:3
+    %gets the next vertex in the triangle, loops if the end vertiex
     j = i+1;
     if j == 4
         j = 1;
     end
+
     for k = 1:4
+        %creates the boundary conditions
         q_x = [x_val(i,:); 0; x_val(j,:);0 ];
         q_y = [y_val(i,:); 0; y_val(j,:);0 ];
         q_z = [z_val(i,:); 0; z_val(j,:);0 ];
@@ -65,6 +69,7 @@ end
 
 robot.interpolate_jp(point1,travel_time * 1000);
 j = 0;
+%makes sure we are not recording
 while j ~= 1
     vel = measure_js(robot,false,true);
     if ~all(vel(2,:) == 0)
