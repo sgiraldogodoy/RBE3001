@@ -365,6 +365,25 @@ classdef Robot < OM_X_arm
             
         % YOUR CODE HERE: Write a function atSingularity as described in
         % the lab document
+
+        function as = atSingularity (vs, j, threshold)
+
+            j = jacob3001(self,qpos); % get jacobian
+
+            j_pos = j(1:3, :); % take the position part of the Jacobian
+            
+            j_det = det(j_pos * j_pos'); %computes the determinant, wich will be used to check if position is a singularity.
+            
+            % how do I make a boolean?
+
+            as = j_det < threshold % is this a boolean?
+            
+%             if as < event_horizon
+%                 return true
+%             else 
+%                 return false 
+
+        end
     %% END LAB 4 CODE
     %% BEGIN LAB 5 CODE
     function blocking_js_move(self, qpos, nvargs)
