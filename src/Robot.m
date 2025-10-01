@@ -367,17 +367,17 @@ classdef Robot < OM_X_arm
         % YOUR CODE HERE: Write a function atSingularity as described in
         % the lab document
 
-        function as = atSingularity (j, threshold)
+        function as = atSingularity (self,j_det, threshold)
 
-            j = jacob3001(self,qpos); % get jacobian
-
-            j_pos = j(1:3, :); % take the position part of the Jacobian
-            
-            j_det = det(j_pos * j_pos'); %computes the determinant, wich will be used to check if position is a singularity.
+%             j = jacob3001(self,qpos); % get jacobian
+% 
+%             j_pos = j(1:3, :); % take the position part of the Jacobian
+%             
+%             j_det = det(j_pos * j_pos'); %computes the determinant, wich will be used to check if position is a singularity.
             
             % how do I make a boolean?
 
-            as = j_det < threshold;% is this a boolean?
+            as = (j_det < threshold);% is this a boolean?
      
         end
     %% END LAB 4 CODE
