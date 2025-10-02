@@ -64,7 +64,7 @@ classdef TrajGenerator < handle
         % Outputs:
         %   state: a [nx1] column vector containing the( results of 
         %          evaluating the input trajectories at time t
-            rows = size(coeff_mat,1);        
+            rows = size(coeff_mat,2);
            
             pos = [1, t, t^2, t^3,  t^4,   t^5];
 
@@ -74,8 +74,8 @@ classdef TrajGenerator < handle
 
             if rows == 4
                 coeff = coeff_mat;
-                coeff(5,1) = 0;
-                coeff(6,1) = 0;
+                coeff(:, end+1) = 0;
+                coeff(:, end +1) = 0;
             else 
                 coeff = coeff_mat;
             end
@@ -119,6 +119,8 @@ classdef TrajGenerator < handle
             
             %loops over the time and cacluates the position, velocity and
             %acceleartion for the line given the boundary conditions
+            time = [];
+
             for i = t0:dt:tf
                 cubic = TrajGenerator.eval_traj(coeff_mat_c,i);
                 quintic = TrajGenerator.eval_traj(coeff_mat_q,i)

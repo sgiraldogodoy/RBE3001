@@ -298,7 +298,7 @@ classdef Robot < OM_X_arm
             % Feel free to add any other invalid input conditions,
             % but these are the bare minimum
 
-            d0 = 36.076; % mm
+            d0 = 36.076; % mmjoint_value
             d1 = 96.326 - d0; % mm
             opp = 128; % opp in right triangle
             adj = 24; % adjacent in right triangle
