@@ -67,10 +67,10 @@ while toc < travel_time
     threshold = 0.1;
     cur_time = toc;
     % Evaluate your trajectory, and send your robot to its next setpoint
-    eval_x = TrajGenerator.eval_traj(coeff_matrix_x,toc);
-    eval_y = TrajGenerator.eval_traj(coeff_matrix_y,toc);
-    eval_z = TrajGenerator.eval_traj(coeff_matrix_z,toc);
-    eval_gamma = TrajGenerator.eval_traj(coeff_matrix_gamma,toc);
+    eval_x = TrajGenerator.eval_traj(coeff_matrix_x',toc);
+    eval_y = TrajGenerator.eval_traj(coeff_matrix_y',toc);
+    eval_z = TrajGenerator.eval_traj(coeff_matrix_z',toc);
+    eval_gamma = TrajGenerator.eval_traj(coeff_matrix_gamma',toc);
 
     % Calculate the inverse kinematics for the current target position
     pos = [eval_x(:,1), eval_y(:,1), eval_z(:,1), eval_gamma(:,1)];
@@ -130,18 +130,6 @@ while toc < travel_time
 
 
 end
-
-figure()
-plot(time_log,x_log,"r");
-hold on
-plot(time_log,y_log,"g");
-plot(time_log,z_log,"b");
-title("XYZ Positions vs Time");
-xlabel("Time (s)");
-ylabel("Velocity (mm/s)");
-legend("X Pos", "Y Pos", "Z Pos");
-hold off
-
 
 figure()
 plot(graph(:,1),graph(:,2));

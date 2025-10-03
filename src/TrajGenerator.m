@@ -64,7 +64,11 @@ classdef TrajGenerator < handle
         % Outputs:
         %   state: a [nx1] column vector containing the( results of 
         %          evaluating the input trajectories at time t
-            rows = size(coeff_mat,2);
+
+            %calulate the number of colums in the array
+            row = size(coeff_mat);
+            rows = row(1,2);
+            
            
             pos = [1, t, t^2, t^3,  t^4,   t^5];
 
@@ -72,10 +76,13 @@ classdef TrajGenerator < handle
 
             acc = [0, 0,  2,    6*t,   12*(t^2), 20*(t^3)];
 
+
+            %if cubic, add two colums at the end for conditions for
+            %acceleations
             if rows == 4
                 coeff = coeff_mat;
-                coeff(:, end+1) = 0;
-                coeff(:, end +1) = 0;
+                coeff(:,end+1) = 0;
+                coeff(:,end+1) = 0;
             else 
                 coeff = coeff_mat;
             end
