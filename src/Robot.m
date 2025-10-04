@@ -298,7 +298,7 @@ classdef Robot < OM_X_arm
             % Feel free to add any other invalid input conditions,
             % but these are the bare minimum
 
-            d0 = 36.076; % mm
+            d0 = 36.076; % mmjoint_value
             d1 = 96.326 - d0; % mm
             opp = 128; % opp in right triangle
             adj = 24; % adjacent in right triangle
@@ -359,7 +359,7 @@ classdef Robot < OM_X_arm
 
             % YOUR CODE HERE
             J = jacob3001(self,qpos);
-            vs = J*qvel';
+            vs = (J*(qvel'));
 
         end
            
@@ -367,17 +367,10 @@ classdef Robot < OM_X_arm
         % YOUR CODE HERE: Write a function atSingularity as described in
         % the lab document
 
-        function as = atSingularity (j, threshold)
-
-            j = jacob3001(self,qpos); % get jacobian
-
-            j_pos = j(1:3, :); % take the position part of the Jacobian
-            
-            j_det = det(j_pos * j_pos'); %computes the determinant, wich will be used to check if position is a singularity.
-            
+        function as = atSingularity (self,j_det, threshold)
             % how do I make a boolean?
 
-            as = j_det < threshold;% is this a boolean?
+            as = (j_det < threshold);% is this a boolean?
      
         end
     %% END LAB 4 CODE
