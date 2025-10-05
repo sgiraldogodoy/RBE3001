@@ -64,6 +64,8 @@ classdef ImageProcessor < handle
 
             % Note2: Camera.m offers a method for finding checkerboard
             % points. This includes the corners, which may be helpful...
+
+            % might want to look into worldToImage
         end
 
         function p_robot = image_to_robot(self, uvpos)
@@ -77,6 +79,14 @@ classdef ImageProcessor < handle
             %            the input uvpos into the robot's base frame
 
             % YOUR CODE HERE
+            checkerPos = pointsToWorld(self.camera.cam_IS, self.camera.cam_R, self.camera.cam_T, uvpos);
+            T = [0,1,89;
+                 1,0,-112.5;
+                 0,0,1];
+            checkerMat = [eye(2), checkerPos';
+                0,0,1];
+            robotPos = T*checkerMat;
+            p_robot = robotPos(1:2,3)';
         end
 
         function uv_centroids = detect_centroids(self, image, nvargs)
