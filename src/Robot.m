@@ -375,6 +375,18 @@ classdef Robot < OM_X_arm
         end
     %% END LAB 4 CODE
     %% BEGIN LAB 5 CODE
+    function waitForStop(self) 
+        j = 0;
+        %makes sure we are not recording
+        while j ~= 1
+            vel = measure_js(self,false,true);
+            if ~all(vel(2,:) == 0)
+                j = 2;
+            elseif all(vel(2,:) == 0) && j == 2
+                j = 1;
+            end
+        end
+    end
     function blocking_js_move(self, qpos, nvargs)
         arguments
             self Robot;
@@ -391,6 +403,8 @@ classdef Robot < OM_X_arm
         % YOUR CODE HERE
         % NOTE: this funciton should not exit until the robot has stopped
         % moving
+        interpolate_jp(self,qpos,nvargs.time);
+        waitForStop(self);
 
     end
 
@@ -413,6 +427,91 @@ classdef Robot < OM_X_arm
         % YOUR CODE HERE
         % NOTE: this funciton should not exit until the robot has stopped
         % moving
+        
+        % Get current position
+        currentJoint = measure_js(self,true,false);
+        currentJoint = currentJoint(1,:);
+
+        % Calculate trajectory
+        currentPos = fk_3001(self,currentJoint);
+        currentPos = currentPos(1:3,4)';
+        if nvargs.mode == "cubic"
+            coeff_matrix_x = TrajGenerator.cubic_traj(currentPos(1),0,nvargs.time);
+            coeff_matrix_y = TrajGenerator.cubic_traj(currentPos(2),0,nvargs.time);
+            coeff_matrix_z = TrajGenerator.cubic_traj(currentPos(3),0,nvargs.time);
+        elseif nvargs.mode == "quintic"
+            coeff_matrix_x = TrajGenerator.cubic_traj(currentPos(1),0,nvargs.time);
+            coeff_matrix_y = TrajGenerator.cubic_traj(currentPos(2),0,nvargs.time);
+            coeff_matrix_z = TrajGenerator.cubic_traj(currentPos(3),0,nvargs.time);
+        else
+            error("mode not accepted, use cubic or quintic");
+        end
+
+        %%from here just copy paste, not sure about it
+        tic;
+        while toc < travel_time
+            % Evaluate your trajectory using eval_traj
+            eval_x = TrajGenerator.eval_traj(coeff_matrix_x,toc);
+            eval_y = TrajGenerator.eval_traj(coeff_matrix_y,toc);
+            eval_z = TrajGenerator.eval_traj(coeff_matrix_z,toc);
+            eval_gamma = TrajGenerator.eval_traj(coeff_matrix_gamma(i,:),toc);
+
+            % Calculate the inverse kinematics for the current target position
+            pos = [eval_x(:,1), eval_y(:,1), eval_z(:,1), eval_gamma(:,1)];
+            vel = [eval_x(:,2), eval_y(:,2), eval_z(:,2), eval_gamma(:,2)];
+            pos_time(end +1,:) = pos;
+            vel_time(end+1,:) = vel;
+
+            jointValues = ik3001(robot, pos);
+            % Pass your target x, y, z, alpha into IK to get joint values
+
+            % Move your robot using your method of choice
+            robot.servo_jp(jointValues);
+
+            position = measure_js(robot,true,false);
+            position = position(1,:);
+
+            % Record the velocity of your robot
+            velocity = measure_js(robot,false,true);
+            velocity = velocity(2,:);
+
+            % Record the determinant of the Jacobian
+            j = jacob3001(robot, position); % get jacobian
+            j_eval = jacob3001(robot, pos);
+            vs_eval = j_eval * vel';
+
+            j_pos = j(1:3, :); % take the position part of the Jacobian
+
+            j_vel = j(4:6, :); % takes the velocity part of the Jacobian
+
+            j_det = det(j_pos * j_pos'); % computes the determinant, wich will be used to check if position is a singularity.
+
+            %calcuate the postion of the EE
+            xyz = fk_3001(robot,position);
+            x(end+1,:) = xyz(1,4);
+            y(end+1,:) = xyz(2,4);
+            z(end+1,:) = xyz(3,4);
+
+            %calulate the linear and angulaur velocity compared to base
+            vs = dk3001(robot, position, velocity);
+            x_vel = vs(1,:);
+            y_vel = vs(2,:);
+            z_vel = vs(3,:);
+
+            x_esp_vel = eval_x(:,2);
+            y_esp_vel = eval_y(:,2);
+            z_esp_vel = eval_z(:,2);
+
+            %log all the value to graph
+            time_log(end+1,:) = (toc + toc_offset);
+            x_log(end+1,:) = x_vel;
+            y_log(end+1,:) = y_vel;
+            z_log(end+1,:) = z_vel;
+            x_log_esp(end+1,:) = x_esp_vel;
+            y_log_esp(end+1,:) = y_esp_vel;
+            z_log_esp(end+1,:) = z_esp_vel;
+
+        end
     end
 
     % @@@@@@@@@@@@@@
