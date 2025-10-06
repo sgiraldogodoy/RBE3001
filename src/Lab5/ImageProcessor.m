@@ -70,6 +70,7 @@ classdef ImageProcessor < handle
             % points. This includes the corners, which may be helpful...
 
             % might want to look into worldToImage
+            img = self.camera.getImage();
 
             worldPoits = [
                 -25,-25,0;
@@ -89,15 +90,29 @@ classdef ImageProcessor < handle
             imagePoints(3,1) = imagePoints(3,1)+nvargs.margin;
             imagePoints(3,2) = imagePoints(3,2)+nvargs.margin;
 
-            mask = poly2mask(imagePoints(:,1),imagePoints(:,2),self.dim(1),self.dim(2));
+            masked = poly2mask(imagePoints(:,1),imagePoints(:,2),self.dim(1),self.dim(2));
+            maskedImg = img;  % copy the image
 
+            if size(img,3) == 3
+                % RGB image
+                maskedImg(repmat(~masked, [1 1 3])) = 0;
+            else
+                % Grayscale image
+                maskedImg(~masked) = 0;
+            end
+
+            mask = maskedImg; 
+            
+            
             if self.debug == true
-                img = self.camera.getImage();
                 figure;
                 imshow(img);
                 hold on;
-                imshow(mask);
+                imshow(masked);
                 scatter(imagePoints(:,1),imagePoints(:,2),50, "red","filled");
+                hold off;
+                figure;
+                imshow(maskedImg);
                 hold off;
             end
         end
@@ -124,11 +139,11 @@ classdef ImageProcessor < handle
             p_robot = robotPos(1:2,3)';
         end
 
-        function uv_centroids = detect_centroids(self, image, nvargs)
+        function [uv_centroids,colors] = detect_centroids(self, image, nvargs)
             arguments
                 self ImageProcessor;
-                image matrix;
-                nvargs.min_size int = 10000000;  % chooose a value
+                image {mustBeNumeric};
+                nvargs.min_size double = 20;  % chooose a value
             end
             %DETECT_CENTROIDS detects the centroids of binary blobs of
             %large enough size
@@ -144,6 +159,8 @@ classdef ImageProcessor < handle
             %   uv_centroids: a [nx2] matrix of coordinates of valid
             %                 centroids in image coordinates
 
+            
+
             % If self.debug == true, this function should display the image
             % that was passed to it with colored circles on it marking the
             % balls
@@ -151,15 +168,122 @@ classdef ImageProcessor < handle
             % If self.debug == true, this function should display the image
             % that was passed to it with each color mask applied
             % individually (4 figures total for this part).
-
             % YOUR CODE HERE
+            [RB, onlyBalls] = createMask(image);
 
+            if self.debug == true
+                figure; imshow(RB); title('RB mask');
+                figure; imshow(onlyBalls); title('Only balls region');
+            end
+            
+            % ---- per-color masks ----
+            [BM_y, onlyYellow] = detect_yellow(onlyBalls);
+            [BM_o, onlyOrange] = detect_orange(onlyBalls);
+            [BM_g, onlyGreen ] = detect_green(onlyBalls);
+            [BM_r, onlyRed   ] = detect_red(onlyBalls);
+            
+            if self.debug == true
+                figure; imshow(BM_r); title('Red mask');
+                figure; imshow(BM_g); title('Green mask');
+                figure; imshow(BM_o); title('Orange mask');
+                figure; imshow(BM_y); title('Yellow mask');
+            end
+            
+            % ---- clean up masks ----
+            minBlobArea = 200;  % adjust for your scene
+            BM_r = imfill(BM_r, 'holes'); BM_r = bwareaopen(BM_r, minBlobArea);
+            BM_g = imfill(BM_g, 'holes'); BM_g = bwareaopen(BM_g, minBlobArea);
+            BM_o = imfill(BM_o, 'holes'); BM_o = bwareaopen(BM_o, minBlobArea);
+            BM_y = imfill(BM_y, 'holes'); BM_y = bwareaopen(BM_y, minBlobArea);
+            
+            % ---- label connected components ----
+            [Lr, numRed]     = bwlabel(BM_r, 8);
+            [Lg, numGreen]   = bwlabel(BM_g, 8);
+            [Lo, numOrange]  = bwlabel(BM_o, 8);
+            [Ly, numYellow]  = bwlabel(BM_y, 8);
+            
+            % ---- get region properties ----
+            red    = regionprops("table", Lr, "Centroid","MajorAxisLength","MinorAxisLength");
+            green  = regionprops("table", Lg, "Centroid","MajorAxisLength","MinorAxisLength");
+            orange = regionprops("table", Lo, "Centroid","MajorAxisLength","MinorAxisLength");
+            yellow = regionprops("table", Ly, "Centroid","MajorAxisLength","MinorAxisLength");
+            total = regionprops("table", RB, "Centroid","MajorAxisLength","MinorAxisLength")
+            
+
+            fprintf("Detected %d red, %d green, %d orange, %d yellow.\n", numRed, numGreen, numOrange, numYellow);
+            
+            if self.debug == true
+                figure; imshow(label2rgb(Lr)); title(sprintf("Red labels (%d objects)", numRed));
+                figure; imshow(label2rgb(Lg)); title(sprintf("Green labels (%d objects)", numGreen));
+                figure; imshow(label2rgb(Lo)); title(sprintf("Orange labels (%d objects)", numOrange));
+                figure; imshow(label2rgb(Ly)); title(sprintf("Yellow labels (%d objects)", numYellow));
+            end
+            
+            if self.debug == true
+               
+                % ---- plot centroids + circles ----
+                figure; 
+                imshow(image); 
+                hold on; 
+                title('Detected centroids with colored circles');
+                
+                % Red
+                if ~isempty(red)
+                    centers = red.Centroid;
+                    diameters = mean([red.MajorAxisLength red.MinorAxisLength], 2);
+                    radii = diameters / 2;
+                    viscircles(centers, radii, 'Color', [1 0 0], 'LineWidth', 1.5);
+                    plot(centers(:,1), centers(:,2), 'ro', 'MarkerFaceColor', 'r');
+                end
+                
+                % Green
+                if ~isempty(green)
+                    centers = green.Centroid;
+                    diameters = mean([green.MajorAxisLength green.MinorAxisLength], 2);
+                    radii = diameters / 2;
+                    viscircles(centers, radii, 'Color', [0 1 0], 'LineWidth', 1.5);
+                    plot(centers(:,1), centers(:,2), 'go', 'MarkerFaceColor', 'g');
+                end
+                
+                % Orange
+                if ~isempty(orange)
+                    centers = orange.Centroid;
+                    diameters = mean([orange.MajorAxisLength orange.MinorAxisLength], 2);
+                    radii = diameters / 2;
+                    viscircles(centers, radii, 'Color', [1 0.5 0], 'LineWidth', 1.5);
+                    plot(centers(:,1), centers(:,2), 'o', 'Color', [1 0.5 0], 'MarkerFaceColor', [1 0.5 0]);
+                end
+                
+                % Yellow
+                if ~isempty(yellow)
+                    centers = yellow.Centroid;
+                    diameters = mean([yellow.MajorAxisLength yellow.MinorAxisLength], 2);
+                    radii = diameters / 2;
+                    viscircles(centers, radii, 'Color', [1 1 0], 'LineWidth', 1.5);
+                    plot(centers(:,1), centers(:,2), 'yo', 'MarkerFaceColor', 'y');
+                end
+                
+                legend('Red','Green','Orange','Yellow');
+                hold off;
+            end; 
+            
+            % ---- prepare outputs ----
+            uv_centroids = [red.Centroid;
+                            green.Centroid;
+                            orange.Centroid;
+                            yellow.Centroid]
+            
+            colors = [repmat("red",    1, height(red)), ...
+                      repmat("green",  1, height(green)), ...
+                      repmat("orange", 1, height(orange)), ...
+                      repmat("yellow", 1, height(yellow))]
+            
             % Hint: bwlabel will be very helpful in this function
             % https://www.mathworks.com/help/images/ref/bwlabel.html
-
+            
             % Hint: regionprops will also be very helpful
             % https://www.mathworks.com/help/images/ref/regionprops.html
-
+            
         end
 
         function ts_centroids = correct_centroids(self, centroids, nvargs)
@@ -194,6 +318,13 @@ classdef ImageProcessor < handle
         % Outputs:
         %   ts_coords: the task space coordinates of all balls in the
         %              workspace
+        function detect_balls = detect_Balls(self)
+            arguments
+                self ImageProcessor;
+            end 
+            mask = self.generate_static_mask();
+            [cv_centroids,colors] = self.detect_centroids(mask); 
+    
+        end
     end
-
 end
