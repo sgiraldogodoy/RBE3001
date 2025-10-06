@@ -5,6 +5,8 @@ classdef ImageProcessor < handle
         % YOUR CODE HERE
         % @@@@@@@@@@@@@@
         % What other attributes does an ImageProcessor need?
+        dim;
+        debug logical;
 
     end
 
@@ -39,12 +41,14 @@ classdef ImageProcessor < handle
             % What else does image processor need to do when it is
             % instantiated? Are there any values you want to calculate once
             % to reuse again later?
+            self.debug = nvargs.debug;
+            self.dim = size(self.camera.getImage());
         end
 
         function mask = generate_static_mask(self, nvargs)
             arguments
                 self ImageProcessor;
-                nvargs.margin double = 100000000; % TODO: choose a default
+                nvargs.margin double = 10; % TODO: choose a default
             end
             %GENERATE_STATIC_MASK produces a binary mask that leaves only
             %the checkerboard and surrounding area visible
@@ -66,6 +70,36 @@ classdef ImageProcessor < handle
             % points. This includes the corners, which may be helpful...
 
             % might want to look into worldToImage
+
+            worldPoits = [
+                -25,-25,0;
+                250,-25,0;
+                250,100,0;
+                -25, 100,0];
+            imagePoints = zeros(4,2);
+            for i = 1:size(worldPoits,1)
+                imagePoints(i,:) = worldToImage(self.camera.cam_IS, self.camera.cam_R, self.camera.cam_T,worldPoits(i,:));
+            end
+            imagePoints(1,1) = imagePoints(1,1)-nvargs.margin;
+            imagePoints(1,2) = imagePoints(1,2)-nvargs.margin;
+            imagePoints(2,1) = imagePoints(2,1)+nvargs.margin;
+            imagePoints(2,2) = imagePoints(2,2)-nvargs.margin;
+            imagePoints(4,1) = imagePoints(4,1)-nvargs.margin;
+            imagePoints(4,2) = imagePoints(4,2)+nvargs.margin;
+            imagePoints(3,1) = imagePoints(3,1)+nvargs.margin;
+            imagePoints(3,2) = imagePoints(3,2)+nvargs.margin;
+
+            mask = poly2mask(imagePoints(:,1),imagePoints(:,2),self.dim(1),self.dim(2));
+
+            if self.debug == true
+                img = self.camera.getImage();
+                figure;
+                imshow(img);
+                hold on;
+                imshow(mask);
+                scatter(imagePoints(:,1),imagePoints(:,2),50, "red","filled");
+                hold off;
+            end
         end
 
         function p_robot = image_to_robot(self, uvpos)
@@ -79,6 +113,7 @@ classdef ImageProcessor < handle
             %            the input uvpos into the robot's base frame
 
             % YOUR CODE HERE
+            
             checkerPos = pointsToWorld(self.camera.cam_IS, self.camera.cam_R, self.camera.cam_T, uvpos);
             T = [0,1,89;
                  1,0,-112.5;
@@ -118,7 +153,6 @@ classdef ImageProcessor < handle
             % individually (4 figures total for this part).
 
             % YOUR CODE HERE
-
 
             % Hint: bwlabel will be very helpful in this function
             % https://www.mathworks.com/help/images/ref/bwlabel.html
