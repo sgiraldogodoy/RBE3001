@@ -309,13 +309,13 @@ classdef ImageProcessor < handle
             robot = 345;
             centroids = centroids;
 
-            xy = image_to_robot(self, centroids);
+            xy = image_to_robot(self, centroids)
 
-            x_cam_dist = robot - xy(1,1);
-            y = xy(1,2);
+            x_cam_dist = robot - xy(1,1)
+            y = xy(1,2)
 
-            real_x = (x_cam_dist*r)/h;
-            real_y = (y*r)/h;
+            real_x = (x_cam_dist*r)/h
+            real_y = (y*r)/h
 
             ts_centroids = [real_x, real_y];
 
@@ -339,6 +339,13 @@ classdef ImageProcessor < handle
             end 
             mask = self.generate_static_mask();
             [cv_centroids,colors] = self.detect_centroids(mask); 
+            ts_centroid = [];
+            rows =size(cv_centroids);
+            rows = rows(1,1);
+            for i = 1:rows
+                ts_centroid(end+1,:) = self.correct_centroids(cv_centroids(i,:));
+            end
+            ts_coords = ts_centroid
     
         end
     end
