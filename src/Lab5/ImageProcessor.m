@@ -166,7 +166,7 @@ classdef ImageProcessor < handle
             arguments
                 self ImageProcessor;
                 centroids double;
-                nvargs.ball_z = 1999999999;  % TODO: Pick a good value
+                nvargs.ball_z = 175;  % TODO: Pick a good value
             end
             %CORRECT_CENTROIDS transforms image coordinate centroids into
             %task-space coordinates for the ball
@@ -180,6 +180,21 @@ classdef ImageProcessor < handle
             % Hint: similar triangles
 
             % Hint2: imageToWorld will be helpful here
+            h = 175;
+            r = 12.5;
+            robot = 345;
+            centroids = centroids;
+
+            xy = image_to_robot(self, centroids);
+
+            x_cam_dist = robot - xy(1,1);
+            y = xy(1,2);
+
+            real_x = (x_cam_dist*r)/h;
+            real_y = (y*r)/h;
+
+            ts_centroids = [real_x, real_y];
+
         end
 
         % @@@@@@@@@@@@@@
