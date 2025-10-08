@@ -348,9 +348,9 @@ classdef ImageProcessor < handle
         %DETECT_BALLS finds the task space coordinates of all balls on the
         %checkerboard
         % Outputs:
-        %   ts_coords: the task space coordinates of all balls in the
-        %              workspace
-        function detect_balls = detect_Balls(self)
+        %   detect_balls: the task space coordinates of all balls in the
+        %              workspace with their respective color
+        function [detect_balls,colors] = detect_Balls(self)
             arguments
                 self ImageProcessor;
             end 
@@ -362,7 +362,8 @@ classdef ImageProcessor < handle
             for i = 1:rows
                 ts_centroid(end+1,:) = self.correct_centroids(cv_centroids(i,:));
             end
-            ts_coords = ts_centroid
+            detect_balls = ts_centroid;
+            colors = colors';
     
         end
     end

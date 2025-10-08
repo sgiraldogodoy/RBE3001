@@ -63,7 +63,7 @@ classdef Robot < OM_X_arm
         % open [boolean] - true to set the gripper to open, false to close
         function writeGripper(self, open)
             if open
-                self.gripper.writePosition(-35);
+                self.gripper.writePosition(-10);
             else
                 self.gripper.writePosition(55);
             end
@@ -399,7 +399,7 @@ classdef Robot < OM_X_arm
             %disp(currentPos);
             difference = abs(currentPos-pos);
          %   disp(difference);
-            threshold = 2;
+            threshold = 3;
             if difference(1) <= threshold && difference(2) <= threshold && difference(3) <= threshold && difference(4) <= threshold
                 j = 1;
             end
@@ -541,28 +541,43 @@ classdef Robot < OM_X_arm
             pos double;
             color string;
         end
-        ball_pos = [pos, 15, 95];
-        blocking_js_move(ball_pos);
-        offset = 20;
-        red = [179, 135-offset, 200, 95];
-        yellow = [57, 126-offset, 200, 95];
-        orange = [57, 124+offset, 200 , 95];
-        green = [177, 132+offset, 200, 95];
-        blocking_js_move([547,261,200,0]); 
+        hover_pos = [pos, 75, 90];
+        ball_pos = [pos, 15, 90];
+        travel_time = 1000; % 1 second
+        self.writeGripper(true);
+        self.blocking_js_move(self.ik3001(hover_pos), time=travel_time);
+        self.blocking_ts_move(ball_pos, time=travel_time);
+        self.writeGripper(false);
+        pause(0.5);
+        self.blocking_ts_move(hover_pos, time=travel_time);
+        offset = 75;
+        red = [179, -135-offset, 75, 45];
+        yellow = [65, -126-offset, 75, 45];
+        orange = [65, 124+offset, 75 , 45];
+        green = [177, 132+offset, 75, 45];
+        self.blocking_js_move([0,0,0,0], time=travel_time); 
         if color == "red"
-            blocking_js_move(red)
+            self.blocking_ts_move(red, time=travel_time)
+            pause(0.2)
             self.writeGripper(true);
+            pause(0.2)
         elseif color == "orange"
-            blocking_js_move(orange)
+            self.blocking_ts_move(orange, time=travel_time)
+            pause(0.2)
             self.writeGripper(true);
+            pause(0.2)
         elseif color == "yellow"
-            blocking_js_move(yellow)
+            self.blocking_ts_move(yellow, time=travel_time)
+            pause(0.2)
             self.writeGripper(true);
+            pause(0.2)
         else
-            blocking_js_move(green)
+            self.blocking_ts_move(green, time=travel_time)
+            pause(0.2)
             self.writeGripper(true);
+            pause(0.2)
         end 
-        blocking_js_move([547,261,200,0]); 
+        %self.blocking_js_move([0,0,0,0]); 
     end 
     end % end methods
 
