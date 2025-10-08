@@ -441,9 +441,9 @@ classdef Robot < OM_X_arm
             coeff_matrix_y = TrajGenerator.cubic_traj(currentPos(2),0,nvargs.time);
             coeff_matrix_z = TrajGenerator.cubic_traj(currentPos(3),0,nvargs.time);
         elseif nvargs.mode == "quintic"
-            coeff_matrix_x = TrajGenerator.cubic_traj(currentPos(1),0,nvargs.time);
-            coeff_matrix_y = TrajGenerator.cubic_traj(currentPos(2),0,nvargs.time);
-            coeff_matrix_z = TrajGenerator.cubic_traj(currentPos(3),0,nvargs.time);
+            coeff_matrix_x = TrajGenerator.quintic_traj(currentPos(1),0,nvargs.time);
+            coeff_matrix_y = TrajGenerator.quintic_traj(currentPos(2),0,nvargs.time);
+            coeff_matrix_z = TrajGenerator.quintic_traj(currentPos(3),0,nvargs.time);
         else
             error("mode not accepted, use cubic or quintic");
         end
@@ -467,7 +467,8 @@ classdef Robot < OM_X_arm
             % Pass your target x, y, z, alpha into IK to get joint values
 
             % Move your robot using your method of choice
-            blocking_js_move(jointValues);
+
+            blocking_js_move(robot,jointValues);
 
         end
     end
@@ -488,7 +489,35 @@ classdef Robot < OM_X_arm
     %                        vertical trajectory 
     %   z_ball (optional): the z-posiiton at which to stop the vertical 
     %                      trajectory and grasp the ball
-
+    function pick_up = pick_up_ball(self,pos,color)
+        arguments
+            self Robot;
+            pos double;
+            color string;
+        end
+        ball_pos = [pos, 15, 95];
+        blocking_js_move(ball_pos);
+        offset = 20;
+        red = [179, 135-offset, 200, 95];
+        yellow = [57, 126-offset, 200, 95];
+        orange = [57, 124+offset, 200 , 95]
+        green = [177, 132+offset, 200, 95]
+        blocking_js_move([547,261,200,0]); 
+        if color == "red"
+            blocking_js_move(red)
+            self.writeGripper = false;
+        elseif color == "orange"
+            blocking_js_move(orange)
+            self.writeGripper = false;
+        elseif color == "yellow"
+            blocking_js_move(yellow)
+            self.writeGripper = false;
+        else
+            blocking_js_move(green)
+            self.writeGripper = false;
+        end 
+        blocking_js_move([547,261,200,0]); 
+    end 
     end % end methods
 
 end % end class 
