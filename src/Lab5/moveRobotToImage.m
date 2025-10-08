@@ -1,6 +1,6 @@
 function moveRobotToImage(robot,imgP, uv)
 
-p_robot = imgP.image_to_robot(uv);
+p_robot = imgP.correct_centroids(uv);
 
 joints = robot.ik3001([p_robot, 20, 95]);
 expectedPosition = robot.fk_3001(joints);

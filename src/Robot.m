@@ -467,50 +467,7 @@ classdef Robot < OM_X_arm
             % Pass your target x, y, z, alpha into IK to get joint values
 
             % Move your robot using your method of choice
-            robot.servo_jp(jointValues);
-
-            position = measure_js(robot,true,false);
-            position = position(1,:);
-
-            % Record the velocity of your robot
-            velocity = measure_js(robot,false,true);
-            velocity = velocity(2,:);
-
-            % Record the determinant of the Jacobian
-            j = jacob3001(robot, position); % get jacobian
-            j_eval = jacob3001(robot, pos);
-            vs_eval = j_eval * vel';
-
-            j_pos = j(1:3, :); % take the position part of the Jacobian
-
-            j_vel = j(4:6, :); % takes the velocity part of the Jacobian
-
-            j_det = det(j_pos * j_pos'); % computes the determinant, wich will be used to check if position is a singularity.
-
-            %calcuate the postion of the EE
-            xyz = fk_3001(robot,position);
-            x(end+1,:) = xyz(1,4);
-            y(end+1,:) = xyz(2,4);
-            z(end+1,:) = xyz(3,4);
-
-            %calulate the linear and angulaur velocity compared to base
-            vs = dk3001(robot, position, velocity);
-            x_vel = vs(1,:);
-            y_vel = vs(2,:);
-            z_vel = vs(3,:);
-
-            x_esp_vel = eval_x(:,2);
-            y_esp_vel = eval_y(:,2);
-            z_esp_vel = eval_z(:,2);
-
-            %log all the value to graph
-            time_log(end+1,:) = (toc + toc_offset);
-            x_log(end+1,:) = x_vel;
-            y_log(end+1,:) = y_vel;
-            z_log(end+1,:) = z_vel;
-            x_log_esp(end+1,:) = x_esp_vel;
-            y_log_esp(end+1,:) = y_esp_vel;
-            z_log_esp(end+1,:) = z_esp_vel;
+            blocking_js_move(jointValues);
 
         end
     end

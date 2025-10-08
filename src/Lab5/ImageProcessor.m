@@ -109,6 +109,7 @@ classdef ImageProcessor < handle
                 imshow(img);
                 hold on;
                 imshow(masked);
+                scatter(imagePoints(1,1),imagePoints(1,2),250, "blue","filled");
                 scatter(imagePoints(:,1),imagePoints(:,2),50, "red","filled");
                 hold off;
                 figure;
@@ -311,20 +312,29 @@ classdef ImageProcessor < handle
             % Hint: similar triangles
 
             % Hint2: imageToWorld will be helpful here
-            h = 175;
-            r = 12.5;
-            robot = 345;
-            centroids = centroids;
+            h = 175; 
+            r = 10;
+            robot = 350;
+            xy = zeros(size(centroids));
+            ts_centroids = zeros(size(centroids));
 
-            xy = image_to_robot(self, centroids)
+            for i = 1:size(xy)
+                xy(i,:) = image_to_robot(self, centroids(i,:));
+                XY = xy(i,:);
 
-            x_cam_dist = robot - xy(1,1)
-            y = xy(1,2)
+                x_cam_dist = robot - XY(1);
+                theta = atan2d(XY(2),x_cam_dist);
+                hyp = sqrt((XY(2)^2)+ (x_cam_dist^2));
+                micro_hyp = (r*hyp)/h;
 
-            real_x = (x_cam_dist*r)/h
-            real_y = (y*r)/h
+                x_offset = micro_hyp*cosd(theta);
+                y_offset = micro_hyp*sind(theta);
+                real_y = XY(2)-y_offset;
+                real_x = x_offset + XY(1);
 
-            ts_centroids = [real_x, real_y];
+                ts_centroids(i,:) = [real_x, real_y];
+                %ts_centroids(i,:) = [XY(1), XY(2)];
+            end
 
         end
 
