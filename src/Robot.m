@@ -376,6 +376,7 @@ classdef Robot < OM_X_arm
     %% END LAB 4 CODE
     %% BEGIN LAB 5 CODE
     function waitForStop(self) 
+        pause(0.5);
         j = 0;
         %makes sure we are not recording
         while j ~= 1
