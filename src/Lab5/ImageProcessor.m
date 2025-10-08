@@ -130,13 +130,20 @@ classdef ImageProcessor < handle
             % YOUR CODE HERE
             
             checkerPos = pointsToWorld(self.camera.cam_IS, self.camera.cam_R, self.camera.cam_T, uvpos);
-            T = [0,1,89;
-                 1,0,-112.5;
-                 0,0,1];
-            checkerMat = [eye(2), checkerPos';
-                0,0,1];
-            robotPos = T*checkerMat;
-            p_robot = robotPos(1:2,3)';
+%             T = [0,1,89;
+%                  1,0,-112.5;
+%                  0,0,1];
+%             checkerMat = [eye(2), checkerPos';
+%                 0,0,1];
+%             robotPos = T*checkerMat;
+%             p_robot = robotPos(1:2,3)';
+            offset = 15*((self.dim(1) - uvpos(2))/self.dim(1));
+            xy = [checkerPos(2)+90, checkerPos(1)-112.5];
+            hyp = sqrt((xy(1)^2) + (xy(2)^2));
+            theta = atan2d(xy(2),xy(1));
+            hyp = hyp - offset;
+            p_robot = [hyp*cosd(theta), hyp*sind(theta)];
+
         end
 
         function [uv_centroids,colors] = detect_centroids(self, image, nvargs)
