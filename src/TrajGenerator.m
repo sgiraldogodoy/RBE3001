@@ -95,6 +95,40 @@ classdef TrajGenerator < handle
             
         end
 
+        function state = eval_traj2(coeff_mat, t) 
+        %EVAL_TRAJ Evaluates multiple trajectories
+        % Inputs:
+        %   coeff_mat: a [nx4] or [nx6] matrix where each row is a set of
+        %              cubic or quintic trajectory coefficients
+        %   t: a time in seconds at which to evaluate the trajectories
+        % Outputs:
+        %   state: a [nx1] column vector containing the( results of 
+        %          evaluating the input trajectories at time t
+
+            %calulate the number of colums in the array
+            col = size(coeff_mat,2);
+            
+           if col == 6
+               pos = [1, t, t^2, t^3,  t^4,   t^5];
+
+               vel = [0, 1,  2*t,  3*(t^2), 4*(t^3),  5*(t^4)];
+
+               acc = [0, 0,  2,    6*t,   12*(t^2), 20*(t^3)];
+           elseif col == 4
+               pos = [1, t, t^2, t^3];
+
+               vel = [0, 1,  2*t,  3*(t^2)];
+           end
+                
+           x = [];
+           for i = 1:size(coeff_mat,1)
+               x(end+1,:) = dot(pos,coeff_mat(i,:));
+           end
+            state = x;
+            
+            
+        end
+
         
 
         function graph = graph_traj()

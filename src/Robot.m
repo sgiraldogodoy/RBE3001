@@ -388,11 +388,28 @@ classdef Robot < OM_X_arm
             end
         end
     end
+    function waitForStopPos(self,pos) 
+        %pause(0.5);
+        j = 0;
+        %disp(pos);
+        %makes sure we are not recording
+        while j ~= 1
+            currentPos = measure_js(self,true,false);
+            currentPos = currentPos(1,:);
+            %disp(currentPos);
+            difference = abs(currentPos-pos);
+         %   disp(difference);
+            threshold = 2;
+            if difference(1) <= threshold && difference(2) <= threshold && difference(3) <= threshold && difference(4) <= threshold
+                j = 1;
+            end
+        end
+    end
     function blocking_js_move(self, qpos, nvargs)
         arguments
             self Robot;
             qpos double;
-            nvargs.time double = 2;
+            nvargs.time double = 2000; %2 seconds
         end
         %BLOCKING_JS_MOVE moves the robot to a position in joint space
         %before exiting
@@ -405,7 +422,7 @@ classdef Robot < OM_X_arm
         % NOTE: this funciton should not exit until the robot has stopped
         % moving
         interpolate_jp(self,qpos,nvargs.time);
-        waitForStop(self);
+        waitForStopPos(self,qpos);
 
     end
 
@@ -413,7 +430,7 @@ classdef Robot < OM_X_arm
         arguments
             self Robot;
             pos double;
-            nvargs.time double = 2;
+            nvargs.time double = 2000; % 2 seconds
             nvargs.mode string = "cubic"
         end
         %BLOCKING_TS_MOVE moves the robot in a straight line in task space 
@@ -433,44 +450,73 @@ classdef Robot < OM_X_arm
         currentJoint = measure_js(self,true,false);
         currentJoint = currentJoint(1,:);
 
+        opp = 128; % opp in right triangle
+        adj = 24; % adjacent in right triangle
+        phi = atan2d(opp,adj); % degrees
+        alpha = currentJoint(2)+90-phi;
+        beta = currentJoint(3) + phi;
+        gamma = alpha + beta + currentJoint(4) - 90;
         % Calculate trajectory
         currentPos = fk_3001(self,currentJoint);
         currentPos = currentPos(1:3,4)';
         if nvargs.mode == "cubic"
-            coeff_matrix_x = TrajGenerator.cubic_traj(currentPos(1),0,nvargs.time);
-            coeff_matrix_y = TrajGenerator.cubic_traj(currentPos(2),0,nvargs.time);
-            coeff_matrix_z = TrajGenerator.cubic_traj(currentPos(3),0,nvargs.time);
+            coeff_matrix_x = TrajGenerator.cubic_traj([currentPos(1), 0, pos(1), 0], 0, nvargs.time/1000);
+            coeff_matrix_y = TrajGenerator.cubic_traj([currentPos(2), 0, pos(2), 0],0,nvargs.time/1000);
+            coeff_matrix_z = TrajGenerator.cubic_traj([currentPos(3), 0, pos(3), 0],0,nvargs.time/1000);
+            coeff_matrix_gamma = TrajGenerator.cubic_traj([gamma, 0, pos(4), 0],0,nvargs.time/1000);
         elseif nvargs.mode == "quintic"
-            coeff_matrix_x = TrajGenerator.quintic_traj(currentPos(1),0,nvargs.time);
-            coeff_matrix_y = TrajGenerator.quintic_traj(currentPos(2),0,nvargs.time);
-            coeff_matrix_z = TrajGenerator.quintic_traj(currentPos(3),0,nvargs.time);
+            coeff_matrix_x = TrajGenerator.quinitic_traj([currentPos(1), 0, 0, pos(1), 0, 0], 0, nvargs.time/1000);
+            coeff_matrix_y = TrajGenerator.quinitic_traj([currentPos(2), 0, 0, pos(2), 0, 0],0,nvargs.time/1000);
+            coeff_matrix_z = TrajGenerator.quinitic_traj([currentPos(3), 0, 0, pos(3), 0, 0],0,nvargs.time/1000);
+            coeff_matrix_gamma = TrajGenerator.quinitic_traj([gamma, 0, 0, pos(4), 0, 0],0,nvargs.time/1000);
         else
             error("mode not accepted, use cubic or quintic");
         end
+        coeff_matrix_gamma = coeff_matrix_gamma';
+        coeff_matrix_z = coeff_matrix_z';
+        coeff_matrix_y = coeff_matrix_y';
+        coeff_matrix_x = coeff_matrix_x';
 
         %%from here just copy paste, not sure about it
         tic;
-        while toc < travel_time
+        i = 0;
+        eval = [];
+        while toc < nvargs.time/1000
+%             disp("toc")
+%             disp(toc)
+%             j = rem(i,50);
+%             i = i +1;
+%             if i == 0
+%                 continue
+%             end
             % Evaluate your trajectory using eval_traj
             eval_x = TrajGenerator.eval_traj(coeff_matrix_x,toc);
             eval_y = TrajGenerator.eval_traj(coeff_matrix_y,toc);
             eval_z = TrajGenerator.eval_traj(coeff_matrix_z,toc);
-            eval_gamma = TrajGenerator.eval_traj(coeff_matrix_gamma(i,:),toc);
+            eval_gamma = TrajGenerator.eval_traj(coeff_matrix_gamma ,toc);
+            eval(end+1,:) = [eval_x,eval_y, eval_z, eval_gamma, toc];
 
             % Calculate the inverse kinematics for the current target position
-            pos = [eval_x(:,1), eval_y(:,1), eval_z(:,1), eval_gamma(:,1)];
-            vel = [eval_x(:,2), eval_y(:,2), eval_z(:,2), eval_gamma(:,2)];
-            pos_time(end +1,:) = pos;
-            vel_time(end+1,:) = vel;
-
-            jointValues = ik3001(robot, pos);
+            stepPos = [eval_x(1), eval_y(1), eval_z(1), eval_gamma(1)];
+%             disp("current Joint")
+%             currentJoint = measure_js(self,true,false);
+%             currentJoint = currentJoint(1,:);
+%             disp(currentJoint)
+            
+            stepJoint = ik3001(self, stepPos);
+%             disp("step Joint")
+%             disp(stepJoint)
             % Pass your target x, y, z, alpha into IK to get joint values
 
             % Move your robot using your method of choice
 
-            blocking_js_move(robot,jointValues);
+            servo_jp(self,stepJoint);
+            pause(0.05);
 
         end
+%         disp(eval);
+%         disp([coeff_matrix_x; coeff_matrix_y; coeff_matrix_z;coeff_matrix_gamma]);
+        %waitForStop(self);
     end
 
     % @@@@@@@@@@@@@@
@@ -500,21 +546,21 @@ classdef Robot < OM_X_arm
         offset = 20;
         red = [179, 135-offset, 200, 95];
         yellow = [57, 126-offset, 200, 95];
-        orange = [57, 124+offset, 200 , 95]
-        green = [177, 132+offset, 200, 95]
+        orange = [57, 124+offset, 200 , 95];
+        green = [177, 132+offset, 200, 95];
         blocking_js_move([547,261,200,0]); 
         if color == "red"
             blocking_js_move(red)
-            self.writeGripper = false;
+            self.writeGripper(true);
         elseif color == "orange"
             blocking_js_move(orange)
-            self.writeGripper = false;
+            self.writeGripper(true);
         elseif color == "yellow"
             blocking_js_move(yellow)
-            self.writeGripper = false;
+            self.writeGripper(true);
         else
             blocking_js_move(green)
-            self.writeGripper = false;
+            self.writeGripper(true);
         end 
         blocking_js_move([547,261,200,0]); 
     end 
