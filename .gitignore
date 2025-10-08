@@ -1,3 +1,4 @@
 src/pathdef.m
 pathdef.m
 *.asv
+**/camcalib.m

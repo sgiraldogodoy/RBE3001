@@ -65,7 +65,7 @@ classdef Camera < handle
                 pause;
                 disp("Calibrating");
                 camcalib; % Change this if you are using a different calibration script
-                params = cameraParams;
+                params = cameraParams; 
                 disp("Camera calibration complete!");
             catch exception
                 msg = getReport(exception);
