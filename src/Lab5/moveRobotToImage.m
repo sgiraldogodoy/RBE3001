@@ -2,7 +2,7 @@ function moveRobotToImage(robot,imgP, uv)
 
 p_robot = imgP.correct_centroids(uv);
 
-joints = robot.ik3001([p_robot, 20, 95]);
+joints = robot.ik3001([p_robot, 20, 90]);
 expectedPosition = robot.fk_3001(joints);
 
 robot.interpolate_jp(joints, 3000);
