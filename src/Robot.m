@@ -541,21 +541,32 @@ classdef Robot < OM_X_arm
             pos double;
             color string;
         end
+        % key gripper positions 
         hover_pos = [pos, 75, 90];
         ball_pos = [pos, 15, 90];
         travel_time = 1000; % 1 second
+
+        % open Gripper
         self.writeGripper(true);
+        % move gripper above selected ball, does not matter how
         self.blocking_js_move(self.ik3001(hover_pos), time=travel_time);
+        % lower gripper to ball, in a straight line, as to not hit
+        % surrounding balls
         self.blocking_ts_move(ball_pos, time=travel_time);
+        % Close gripper to grab ball
         self.writeGripper(false);
         pause(0.5);
+        % move gripper back to hover position away from surrounding balls
         self.blocking_ts_move(hover_pos, time=travel_time);
         offset = 75;
+        % locations of bins
         red = [179, -135-offset, 75, 45];
         yellow = [65, -126-offset, 75, 45];
         orange = [65, 124+offset, 75 , 45];
         green = [177, 132+offset, 75, 45];
-        self.blocking_js_move([0,0,0,0], time=travel_time); 
+        % home before moving to bin 
+%         self.blocking_js_move([0,0,0,0], time=travel_time); 
+        % sorting algorithm
         if color == "red"
             self.blocking_ts_move(red, time=travel_time)
             pause(0.2)

@@ -70,14 +70,17 @@ classdef ImageProcessor < handle
             % points. This includes the corners, which may be helpful...
 
             % might want to look into worldToImage
+            %take image of field
             img = self.camera.getImage();
 
+            %define endpoints
             worldPoits = [
                 -25,-25,0;
                 250,-25,0;
                 250,100,0;
                 -25, 100,0];
             imagePoints = zeros(4,2);
+            %for each end point, convert them into pixcel corrds
             for i = 1:size(worldPoits,1)
                 imagePoints(i,:) = worldToImage(self.camera.cam_IS, self.camera.cam_R, self.camera.cam_T,worldPoits(i,:));
             end
@@ -184,7 +187,7 @@ classdef ImageProcessor < handle
                 figure; imshow(onlyBalls); title('Only balls region');
             end
             
-            % ---- per-color masks ----
+            %per-color masks
             [BM_y, onlyYellow] = detect_yellow(onlyBalls);
             [BM_o, onlyOrange] = detect_orange(onlyBalls);
             [BM_g, onlyGreen ] = detect_green(onlyBalls);
@@ -197,20 +200,20 @@ classdef ImageProcessor < handle
                 figure; imshow(BM_y); title('Yellow mask');
             end
             
-            % ---- clean up masks ----
+            % clean up masks 
             minBlobArea = 200;  % adjust for your scene
             BM_r = imfill(BM_r, 'holes'); BM_r = bwareaopen(BM_r, minBlobArea);
             BM_g = imfill(BM_g, 'holes'); BM_g = bwareaopen(BM_g, minBlobArea);
             BM_o = imfill(BM_o, 'holes'); BM_o = bwareaopen(BM_o, minBlobArea);
             BM_y = imfill(BM_y, 'holes'); BM_y = bwareaopen(BM_y, minBlobArea);
             
-            % ---- label connected components ----
+            % label connected components
             [Lr, numRed]     = bwlabel(BM_r, 8);
             [Lg, numGreen]   = bwlabel(BM_g, 8);
             [Lo, numOrange]  = bwlabel(BM_o, 8);
             [Ly, numYellow]  = bwlabel(BM_y, 8);
             
-            % ---- get region properties ----
+            % get region properties
             red    = regionprops("table", Lr, "Centroid","MajorAxisLength","MinorAxisLength");
             green  = regionprops("table", Lg, "Centroid","MajorAxisLength","MinorAxisLength");
             orange = regionprops("table", Lo, "Centroid","MajorAxisLength","MinorAxisLength");
@@ -229,7 +232,7 @@ classdef ImageProcessor < handle
             
             if self.debug == true
                
-                % ---- plot centroids + circles ----
+                % plot centroids + circles
                 figure; 
                 imshow(image); 
                 hold on; 
@@ -275,7 +278,7 @@ classdef ImageProcessor < handle
                 hold off;
             end; 
             
-            % ---- prepare outputs ----
+            % outputs
             uv_centroids = [red.Centroid;
                             green.Centroid;
                             orange.Centroid;
@@ -354,11 +357,14 @@ classdef ImageProcessor < handle
             arguments
                 self ImageProcessor;
             end 
+            %create the mask
             mask = self.generate_static_mask();
+            %caluclate the centriods
             [cv_centroids,colors] = self.detect_centroids(mask); 
             ts_centroid = [];
             rows =size(cv_centroids);
             rows = rows(1,1);
+            %for each centriod, conver to centroid in robot frame task 
             for i = 1:rows
                 ts_centroid(end+1,:) = self.correct_centroids(cv_centroids(i,:));
             end
